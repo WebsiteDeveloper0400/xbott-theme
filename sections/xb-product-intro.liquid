@@ -1,0 +1,112 @@
+{{ 'xbott.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign s = section.settings
+  assign swatches = section.blocks | where: 'type', 'swatch'
+  assign points = section.blocks | where: 'type', 'point'
+-%}
+
+<section class="xb xb-section" id="XbIntro-{{ section.id }}">
+  <div class="xb-container xb-intro">
+    <div class="xb-intro__media">
+      {%- for b in swatches -%}
+        {%- if b.settings.image != blank -%}
+          {%- if forloop.first -%}{%- assign img_style = '' -%}{%- else -%}{%- assign img_style = 'display:none' -%}{%- endif -%}
+          {{ b.settings.image | image_url: width: 1200 | image_tag: loading: 'lazy', class: 'xb-intro__img', data-swatch: forloop.index0, style: img_style, alt: b.settings.name }}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if swatches.size == 0 -%}
+        {%- if s.image != blank -%}
+          {{ s.image | image_url: width: 1200 | image_tag: loading: 'lazy' }}
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+
+    <div>
+      {%- if s.eyebrow != blank -%}<p class="xb-eyebrow">{{ s.eyebrow }}</p>{%- endif -%}
+      <h2 class="xb-title" style="font-size:clamp(28px,3.4vw,44px)">{{ s.heading }}</h2>
+      {%- if s.text != blank -%}<p class="xb-sub">{{ s.text }}</p>{%- endif -%}
+
+      {%- if swatches.size > 0 -%}
+        <div class="xb-swatches" role="radiogroup" aria-label="Colour">
+          {%- for b in swatches -%}
+            <button type="button" class="xb-swatch{% if forloop.first %} is-active{% endif %}" data-swatch="{{ forloop.index0 }}" aria-label="{{ b.settings.name }}" {{ b.shopify_attributes }}>
+              <span style="background:{{ b.settings.color }}"></span>
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if points.size > 0 -%}
+        <ul class="xb-checklist">
+          {%- for b in points -%}
+            <li {{ b.shopify_attributes }}>{% render 'xb-icon', name: 'check-circle' %} {{ b.settings.text }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if s.button_label != blank -%}
+        <a href="{% if s.button_link != blank %}{{ s.button_link }}{% elsif s.product != blank %}{{ s.product.url }}{% else %}#{% endif %}" class="xb-btn">
+          {{ s.button_label }} {% render 'xb-icon', name: 'arrow-right' %}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var root = document.getElementById('XbIntro-{{ section.id }}');
+    if (!root) return;
+    root.querySelectorAll('.xb-swatch').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var i = btn.dataset.swatch;
+        root.querySelectorAll('.xb-swatch').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        root.querySelectorAll('.xb-intro__img').forEach(function (img) { img.style.display = img.dataset.swatch === i ? '' : 'none'; });
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "XBOTT Product Intro",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image (used if no colour swatches)" },
+    { "type": "text", "id": "eyebrow", "label": "Small heading", "default": "Meet the X1 Pro" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "A Stylish Smartwatch for Curious Kids" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Designed for little explorers and the parents who care about them. X1 Pro brings communication, smart safety and everyday activities together in one easy-to-use smartwatch." },
+    { "type": "product", "id": "product", "label": "Product (button link)" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Order Now" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "blocks": [
+    {
+      "type": "swatch", "name": "Colour swatch", "limit": 6,
+      "settings": [
+        { "type": "text", "id": "name", "label": "Colour name", "default": "Ocean Blue" },
+        { "type": "color", "id": "color", "label": "Swatch colour", "default": "#1683f5" },
+        { "type": "image_picker", "id": "image", "label": "Watch image for this colour" }
+      ]
+    },
+    {
+      "type": "point", "name": "Check point", "limit": 8,
+      "settings": [ { "type": "text", "id": "text", "label": "Text", "default": "Designed for Kids" } ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "XBOTT Product Intro",
+      "blocks": [
+        { "type": "swatch", "settings": { "name": "Ocean Blue", "color": "#1683f5" } },
+        { "type": "swatch", "settings": { "name": "Blush Pink", "color": "#f2669a" } },
+        { "type": "point", "settings": { "text": "Designed for Kids" } },
+        { "type": "point", "settings": { "text": "Light Weight" } },
+        { "type": "point", "settings": { "text": "Location Awareness" } },
+        { "type": "point", "settings": { "text": "Vibrant Display" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

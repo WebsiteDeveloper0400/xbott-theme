@@ -1,0 +1,53 @@
+{{ 'xbott.css' | asset_url | stylesheet_tag }}
+
+<section class="xb xb-section">
+  <div class="xb-container">
+    {%- if section.settings.heading != blank -%}<h2 class="xb-title xb-title--center">{{ section.settings.heading }}</h2>{%- endif -%}
+    <div class="xb-fcards">
+      {%- for block in section.blocks -%}
+        <div class="xb-fcard" {{ block.shopify_attributes }}>
+          <div class="xb-fcard__body">
+            <h3 class="xb-fcard__title">{{ block.settings.title }}</h3>
+            <p class="xb-fcard__text">{{ block.settings.text }}</p>
+          </div>
+          <div class="xb-fcard__media" style="--blob:{{ block.settings.blob }}">
+            {%- if block.settings.image != blank -%}
+              {{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy', alt: block.settings.title }}
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "XBOTT Feature Cards",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Their Little Adventures. Your Greater Peace of Mind." }
+  ],
+  "blocks": [
+    {
+      "type": "card", "name": "Card", "limit": 8,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Real-Time GPS Tracking" },
+        { "type": "textarea", "id": "text", "label": "Text" },
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "color", "id": "blob", "label": "Shape colour behind image", "default": "#dcecff" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "XBOTT Feature Cards",
+      "blocks": [
+        { "type": "card", "settings": { "title": "Real-Time GPS Tracking", "text": "Stay informed about your child's location with location tracking parent app.", "blob": "#dcecff" } },
+        { "type": "card", "settings": { "title": "HD Video Calling", "text": "See your little one's smile and connect face-to-face wherever they are with HD video calling.", "blob": "#fde8ef" } },
+        { "type": "card", "settings": { "title": "One-Touch SOS Alert", "text": "Help your child quickly reach designated emergency contacts with the SOS function.", "blob": "#fde8ef" } },
+        { "type": "card", "settings": { "title": "Daily Activity Tracking", "text": "Encourage an active lifestyle by tracking daily steps and activity, healthier habits.", "blob": "#dcecff" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,119 @@
+{{ 'xbott.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign s = section.settings
+  assign p = s.product
+  if p != blank
+    assign price = p.price
+    assign compare = p.compare_at_price
+  endif
+-%}
+
+<section class="xb xb-hero-wrap">
+  <div class="xb-hero" {% if s.bg_image != blank %}style="background-image:url({{ s.bg_image | image_url: width: 2400 }})"{% endif %}>
+    <div class="xb-container xb-hero__inner">
+      <div class="xb-hero__content">
+        <h1 class="xb-hero__h1">
+          {{ s.heading_line_1 }}
+          <span class="l2">{{ s.heading_line_2 }} {% if s.heading_highlight != blank %}<em>{{ s.heading_highlight }}</em>{% endif %}</span>
+        </h1>
+        {%- if s.text != blank -%}<p class="xb-hero__text">{{ s.text }}</p>{%- endif -%}
+
+        {%- if p != blank and s.show_price -%}
+          <div class="xb-price">
+            {%- if compare > price -%}<span class="xb-price__compare">{{ compare | money_without_trailing_zeros }}</span>{%- endif -%}
+            <span class="xb-price__now">{{ price | money_without_trailing_zeros }}</span>
+            {%- if compare > price -%}
+              {%- assign off = compare | minus: price | times: 100 | divided_by: compare | floor -%}
+              <span class="xb-badge">{{ off }}% Off</span>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        <div class="xb-hero__btns">
+          {%- if s.button_label != blank -%}
+            <a href="{% if s.button_link != blank %}{{ s.button_link }}{% elsif p != blank %}{{ p.url }}{% else %}#{% endif %}" class="xb-btn">
+              {{ s.button_label }} {% render 'xb-icon', name: 'arrow-right' %}
+            </a>
+          {%- endif -%}
+          {%- if s.button_2_label != blank -%}
+            <a href="{{ s.button_2_link | default: '#' }}" class="xb-btn xb-btn--light">
+              {% render 'xb-icon', name: 'play' %} {{ s.button_2_label }}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="xb-hero__media">
+        {%- if s.image != blank -%}
+          {{ s.image | image_url: width: 1600 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '(min-width: 750px) 55vw, 100vw', alt: s.image.alt }}
+        {%- else -%}
+          {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  {%- if section.blocks.size > 0 -%}
+    <div class="xb-container xb-hero__strip-wrap">
+      <div class="xb-strip" style="--cols: {{ section.blocks.size }}">
+        {%- for block in section.blocks -%}
+          <div class="xb-strip__item" {{ block.shopify_attributes }}>
+            {%- if block.settings.icon_image != blank -%}
+              {{ block.settings.icon_image | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}
+            {%- else -%}
+              {% render 'xb-icon', name: block.settings.icon %}
+            {%- endif -%}
+            {{ block.settings.title | newline_to_br }}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "XBOTT Hero",
+  "settings": [
+    { "type": "image_picker", "id": "bg_image", "label": "Background image", "info": "Optional. A blue gradient is used if empty." },
+    { "type": "image_picker", "id": "image", "label": "Right image (watches)", "info": "Use a transparent PNG / WebP" },
+    { "type": "text", "id": "heading_line_1", "label": "Heading line 1", "default": "Their Little World." },
+    { "type": "text", "id": "heading_line_2", "label": "Heading line 2 (blue)", "default": "Your Peace" },
+    { "type": "text", "id": "heading_highlight", "label": "Heading highlight (pink)", "default": "of Mind." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Stay connected with your child, wherever their adventures take them. Smart safety, communication and fun — all on their wrist." },
+    { "type": "product", "id": "product", "label": "Product (for price)" },
+    { "type": "checkbox", "id": "show_price", "label": "Show price", "default": true },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Buy Now" },
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Defaults to the selected product" },
+    { "type": "text", "id": "button_2_label", "label": "Secondary button label", "default": "Watch Features" },
+    { "type": "url", "id": "button_2_link", "label": "Secondary button link" }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "limit": 4,
+      "settings": [
+        { "type": "image_picker", "id": "icon_image", "label": "Icon image (optional)" },
+        { "type": "select", "id": "icon", "label": "Built-in icon", "default": "gps", "options": [
+          { "value": "gps", "label": "GPS" }, { "value": "video", "label": "Video call" }, { "value": "sos", "label": "SOS" },
+          { "value": "learning", "label": "Learning" }, { "value": "heart", "label": "Heart" }, { "value": "activity", "label": "Activity" },
+          { "value": "chat", "label": "Chat" }, { "value": "voice", "label": "Voice call" }, { "value": "watch", "label": "Watch" }
+        ] },
+        { "type": "textarea", "id": "title", "label": "Title", "default": "Real-Time\nGPS Tracking" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "XBOTT Hero",
+      "blocks": [
+        { "type": "feature", "settings": { "icon": "gps", "title": "Real-Time\nGPS Tracking" } },
+        { "type": "feature", "settings": { "icon": "video", "title": "HD Video\nCalling" } },
+        { "type": "feature", "settings": { "icon": "sos", "title": "SOS Emergency\nSupport" } },
+        { "type": "feature", "settings": { "icon": "learning", "title": "Smart Learning\n& Focus" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

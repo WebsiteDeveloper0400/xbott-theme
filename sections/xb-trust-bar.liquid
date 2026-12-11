@@ -1,0 +1,42 @@
+{{ 'xbott.css' | asset_url | stylesheet_tag }}
+
+<section class="xb xb-trust">
+  <div class="xb-container xb-trust__row">
+    {%- for block in section.blocks -%}
+      <div class="xb-trust__item" {{ block.shopify_attributes }}>
+        {% render 'xb-icon', name: block.settings.icon %}
+        <div><strong>{{ block.settings.title }}</strong><small>{{ block.settings.text }}</small></div>
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "XBOTT Trust Bar",
+  "blocks": [
+    {
+      "type": "item", "name": "Item", "limit": 6,
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "default": "truck", "options": [
+          { "value": "truck", "label": "Truck" }, { "value": "shield", "label": "Shield" },
+          { "value": "support", "label": "Support" }, { "value": "returns", "label": "Returns" }
+        ] },
+        { "type": "text", "id": "title", "label": "Title", "default": "Free Shipping" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Free shipping on orders." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "XBOTT Trust Bar",
+      "blocks": [
+        { "type": "item", "settings": { "icon": "truck", "title": "Free Shipping", "text": "Free shipping on orders." } },
+        { "type": "item", "settings": { "icon": "shield", "title": "100% Secure Payments", "text": "Safe & secure checkout." } },
+        { "type": "item", "settings": { "icon": "support", "title": "Customer Support", "text": "We're always here to help." } },
+        { "type": "item", "settings": { "icon": "returns", "title": "Easy Returns", "text": "Easy, hassle-free returns." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

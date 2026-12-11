@@ -1,0 +1,95 @@
+{{ 'xbott.css' | asset_url | stylesheet_tag }}
+
+<section class="xb xb-section" id="XbReviews-{{ section.id }}" style="padding-bottom:50px">
+  <div class="xb-container">
+    <h2 class="xb-title xb-title--center">{{ section.settings.heading }}</h2>
+    <div class="xb-reviews__track">
+      {%- for block in section.blocks -%}
+        {%- assign b = block.settings -%}
+        <article class="xb-review" {{ block.shopify_attributes }}>
+          <div class="xb-review__stars" aria-label="{{ b.rating }} out of 5 stars">
+            {%- for i in (1..5) -%}{% if i <= b.rating %}★{% else %}<span style="color:#ddd">★</span>{% endif %}{%- endfor -%}
+          </div>
+          <p class="xb-review__text">{{ b.text }}</p>
+          <div class="xb-review__foot">
+            <span class="xb-review__name"><strong>{{ b.name }}</strong>{% if b.location != blank %} - {{ b.location }}{% endif %}</span>
+            {%- if b.date != blank -%}<span class="xb-review__date">{{ b.date }}</span>{%- endif -%}
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+    <div class="xb-dots" role="tablist"></div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var root = document.getElementById('XbReviews-{{ section.id }}');
+    if (!root) return;
+    var track = root.querySelector('.xb-reviews__track');
+    var dotsWrap = root.querySelector('.xb-dots');
+    var cards = track.querySelectorAll('.xb-review');
+    if (cards.length < 2) return;
+    function perView() { return window.innerWidth < 750 ? 1 : 2; }
+    function pages() { return Math.max(1, cards.length - perView() + 1); }
+    function build() {
+      dotsWrap.innerHTML = '';
+      for (var i = 0; i < pages(); i++) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('aria-label', 'Go to review ' + (i + 1));
+        (function (n) { b.addEventListener('click', function () { go(n); }); })(i);
+        dotsWrap.appendChild(b);
+      }
+      sync();
+    }
+    function go(n) { track.scrollTo({ left: cards[n].offsetLeft - track.offsetLeft - 10, behavior: 'smooth' }); }
+    function sync() {
+      var step = cards[1].offsetLeft - cards[0].offsetLeft;
+      var idx = Math.round(track.scrollLeft / step);
+      dotsWrap.querySelectorAll('button').forEach(function (d, i) { d.classList.toggle('is-active', i === idx); });
+      return idx;
+    }
+    track.addEventListener('scroll', function () { window.requestAnimationFrame(sync); });
+    window.addEventListener('resize', build);
+    build();
+    {%- if section.settings.autoplay %}
+    setInterval(function () {
+      if (root.matches(':hover')) return;
+      var next = (sync() + 1) % pages(); go(next);
+    }, {{ section.settings.speed | times: 1000 }});
+    {%- endif %}
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "XBOTT Reviews",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Customer Reviews" },
+    { "type": "checkbox", "id": "autoplay", "label": "Auto-rotate", "default": true },
+    { "type": "range", "id": "speed", "label": "Rotate every", "min": 3, "max": 10, "step": 1, "unit": "s", "default": 5 }
+  ],
+  "blocks": [
+    {
+      "type": "review", "name": "Review",
+      "settings": [
+        { "type": "range", "id": "rating", "label": "Rating", "min": 1, "max": 5, "step": 1, "default": 5 },
+        { "type": "textarea", "id": "text", "label": "Review text" },
+        { "type": "text", "id": "name", "label": "Customer name" },
+        { "type": "text", "id": "location", "label": "Location" },
+        { "type": "text", "id": "date", "label": "Date", "info": "e.g. 18 Nov 2026" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "XBOTT Reviews",
+      "blocks": [
+        { "type": "review", "settings": { "text": "Add a real customer review here.", "name": "Customer name", "location": "City, India" } },
+        { "type": "review", "settings": { "text": "Add a real customer review here.", "name": "Customer name", "location": "City, India" } },
+        { "type": "review", "settings": { "text": "Add a real customer review here.", "name": "Customer name", "location": "City, India" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

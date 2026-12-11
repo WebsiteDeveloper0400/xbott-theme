@@ -1,0 +1,70 @@
+{{ 'xbott.css' | asset_url | stylesheet_tag }}
+{%- assign half = section.blocks.size | plus: 1 | divided_by: 2 -%}
+
+<section class="xb xb-section" id="faqs">
+  <div class="xb-container">
+    <h2 class="xb-title xb-title--center">{{ section.settings.heading }}</h2>
+    <div class="xb-faq">
+      <div class="xb-faq__col">
+        {%- for block in section.blocks limit: half -%}
+          <details {{ block.shopify_attributes }}>
+            <summary>{{ forloop.index }}. {{ block.settings.question }} {% render 'xb-icon', name: 'plus' %}</summary>
+            <div class="xb-faq__a">{{ block.settings.answer }}</div>
+          </details>
+        {%- endfor -%}
+      </div>
+      <div class="xb-faq__col">
+        {%- for block in section.blocks offset: half -%}
+          <details {{ block.shopify_attributes }}>
+            <summary>{{ forloop.index | plus: half }}. {{ block.settings.question }} {% render 'xb-icon', name: 'plus' %}</summary>
+            <div class="xb-faq__a">{{ block.settings.answer }}</div>
+          </details>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- comment -%} FAQ rich results for Google {%- endcomment -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {%- for block in section.blocks -%}
+      { "@type": "Question", "name": {{ block.settings.question | json }},
+        "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.answer | strip_html | json }} } }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ]
+}
+</script>
+
+{% schema %}
+{
+  "name": "XBOTT FAQ",
+  "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently Asked Questions" } ],
+  "blocks": [
+    {
+      "type": "faq", "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Does the smartwatch require a SIM card?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Yes, 4G connectivity requires a compatible SIM card and an active mobile network plan.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "XBOTT FAQ",
+      "blocks": [
+        { "type": "faq", "settings": { "question": "What is the XBOTT X1 Pro 4G Kids Smartwatch?", "answer": "<p>Add your answer here.</p>" } },
+        { "type": "faq", "settings": { "question": "Does the XBOTT X1 Pro support GPS tracking?", "answer": "<p>Add your answer here.</p>" } },
+        { "type": "faq", "settings": { "question": "Can I make video calls using this smartwatch?", "answer": "<p>Add your answer here.</p>" } },
+        { "type": "faq", "settings": { "question": "How does the SOS emergency feature work?", "answer": "<p>Add your answer here.</p>" } },
+        { "type": "faq", "settings": { "question": "Does the smartwatch require a SIM card?", "answer": "<p>Yes, 4G connectivity requires a compatible SIM card and an active mobile network plan.</p>" } },
+        { "type": "faq", "settings": { "question": "What colour options are available?", "answer": "<p>Add your answer here.</p>" } },
+        { "type": "faq", "settings": { "question": "Can parents monitor their child's daily activities?", "answer": "<p>Add your answer here.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

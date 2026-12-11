@@ -1,0 +1,241 @@
+{{ 'xbott.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign s = section.settings
+  assign current = product.selected_or_first_available_variant
+  assign featured = current.featured_media | default: product.featured_media
+  assign perks = section.blocks | where: 'type', 'perk'
+  assign accs = section.blocks | where: 'type', 'accordion'
+  assign infos = section.blocks | where: 'type', 'info_row'
+  assign color_map = s.color_map | newline_to_br | split: '<br />'
+  assign form_id = 'XbForm-' | append: section.id
+-%}
+
+<span id="xb-buy"></span>
+<section class="xb" id="XbPdp-{{ section.id }}">
+  <div class="xb-container xb-pdp">
+
+    {%- comment -%} Gallery {%- endcomment -%}
+    <div class="xb-gallery">
+      <div class="xb-gallery__thumbs">
+        {%- for media in product.media -%}
+          <button type="button" class="xb-gallery__thumb{% if media.id == featured.id %} is-active{% endif %}" data-media-id="{{ media.id }}"
+                  data-src="{{ media.preview_image | image_url: width: 1200 }}" aria-label="Show image {{ forloop.index }}">
+            {{ media.preview_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: media.alt | escape }}
+          </button>
+        {%- endfor -%}
+      </div>
+      <div class="xb-gallery__main">
+        {%- if featured != blank -%}
+          {{ featured.preview_image | image_url: width: 1200 | image_tag: loading: 'eager', fetchpriority: 'high', class: 'xb-gallery__main-img', sizes: '(min-width: 990px) 45vw, 100vw', alt: product.title }}
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- comment -%} Info {%- endcomment -%}
+    <div>
+      <h1 class="xb-pdp__title">{{ product.title }}</h1>
+      {%- if s.show_description -%}<div class="xb-pdp__desc">{{ product.description }}</div>{%- endif -%}
+
+      <div class="xb-price" data-price-wrap>
+        <span class="xb-price__now" data-price>{{ current.price | money_without_trailing_zeros }}</span>
+        <span class="xb-price__compare" data-compare {% unless current.compare_at_price > current.price %}hidden{% endunless %}>{{ current.compare_at_price | money_without_trailing_zeros }}</span>
+        {%- assign off = 0 -%}
+        {%- if current.compare_at_price > current.price -%}
+          {%- assign off = current.compare_at_price | minus: current.price | times: 100 | divided_by: current.compare_at_price | floor -%}
+        {%- endif -%}
+        <span class="xb-badge xb-badge--grey" data-off {% if off == 0 %}hidden{% endif %}>{{ off }}% Off</span>
+        {%- if s.tax_note != blank -%}<span class="xb-pdp__tax">{{ s.tax_note }}</span>{%- endif -%}
+      </div>
+
+      {%- form 'product', product, id: form_id, novalidate: 'novalidate' -%}
+        <input type="hidden" name="id" value="{{ current.id }}" data-variant-id>
+
+        {%- unless product.has_only_default_variant -%}
+          {%- for option in product.options_with_values -%}
+            {%- assign oname = option.name | downcase -%}
+            {%- assign is_color = false -%}
+            {%- if oname contains 'colo' -%}{%- assign is_color = true -%}{%- endif -%}
+            <p class="xb-pdp__label">{% if is_color %}Choose Color{% else %}{{ option.name }}{% endif %} :</p>
+            <div class="xb-pills" data-option-index="{{ forloop.index0 }}">
+              {%- for value in option.values -%}
+                {%- liquid
+                  assign dot = ''
+                  if is_color
+                    if value.swatch.color
+                      assign dot = value.swatch.color
+                    else
+                      for line in color_map
+                        assign pair = line | strip | split: ':'
+                        assign key = pair[0] | strip | downcase
+                        assign vname = value | downcase
+                        if key == vname
+                          assign dot = pair[1] | strip
+                        endif
+                      endfor
+                    endif
+                  endif
+                -%}
+                <label class="xb-pill">
+                  <input type="radio" name="xb-opt-{{ section.id }}-{{ forloop.parentloop.index0 }}" value="{{ value | escape }}" {% if option.selected_value == value %}checked{% endif %}>
+                  {%- if is_color -%}<span class="xb-pill__dot" style="--dot: {{ dot | default: '#ccc' }}"></span>{%- endif -%}
+                  {{ value }}
+                </label>
+              {%- endfor -%}
+            </div>
+          {%- endfor -%}
+        {%- endunless -%}
+
+        <div class="xb-qty">
+          <button type="button" data-qty="-1" aria-label="Decrease quantity">−</button>
+          <input type="number" name="quantity" value="1" min="1" aria-label="Quantity">
+          <button type="button" data-qty="1" aria-label="Increase quantity">+</button>
+        </div>
+
+        {%- if s.after_add == 'checkout' -%}<input type="hidden" name="return_to" value="/checkout">{%- endif -%}
+        <button type="submit" class="xb-btn xb-btn--block" data-submit {% unless current.available %}disabled{% endunless %}>
+          {%- if current.available -%}{{ s.button_label }}{%- else -%}Sold out{%- endif -%}
+        </button>
+        <p class="xb-pdp__error" data-error hidden></p>
+      {%- endform -%}
+
+      {%- if perks.size > 0 -%}
+        <div class="xb-perks">
+          {%- for b in perks -%}
+            <div class="xb-perk" {{ b.shopify_attributes }}>
+              {% render 'xb-icon', name: b.settings.icon %}
+              <div><strong>{{ b.settings.title }}</strong><small>{{ b.settings.text }}</small></div>
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- for b in accs -%}
+        <details class="xb-acc" {{ b.shopify_attributes }} {% if b.settings.open %}open{% endif %}>
+          <summary>{{ b.settings.title }} {% render 'xb-icon', name: 'chevron-down' %}</summary>
+          <div class="xb-acc__body">{{ b.settings.content }}</div>
+        </details>
+      {%- endfor -%}
+
+      {%- if infos.size > 0 -%}
+        <div class="xb-infobox">
+          {%- for b in infos -%}
+            <div class="xb-infobox__row" {{ b.shopify_attributes }}>
+              {% render 'xb-icon', name: b.settings.icon %}
+              <span><strong>{{ b.settings.label }}</strong> {{ b.settings.text }}</span>
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <script type="application/json" data-variants>{{ product.variants | json }}</script>
+</section>
+
+<script>
+  (function () {
+    var root = document.getElementById('XbPdp-{{ section.id }}');
+    if (!root) return;
+    var variants = JSON.parse(root.querySelector('[data-variants]').textContent);
+    var form = root.querySelector('form[action*="/cart/add"]');
+    var idInput = root.querySelector('[data-variant-id]');
+    var mainImg = root.querySelector('.xb-gallery__main img');
+    var money = function (cents) {
+      var n = (cents / 100);
+      return '{{ cart.currency.symbol | default: "₹" }}' + n.toLocaleString('en-IN', { maximumFractionDigits: n % 1 ? 2 : 0 });
+    };
+
+    // Gallery
+    function showMedia(id) {
+      var t = root.querySelector('.xb-gallery__thumb[data-media-id="' + id + '"]');
+      if (!t || !mainImg) return;
+      root.querySelectorAll('.xb-gallery__thumb').forEach(function (x) { x.classList.toggle('is-active', x === t); });
+      mainImg.removeAttribute('srcset'); mainImg.src = t.dataset.src;
+      t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    root.querySelectorAll('.xb-gallery__thumb').forEach(function (t) {
+      t.addEventListener('click', function () { showMedia(t.dataset.mediaId); });
+    });
+
+    // Quantity
+    var qty = form.querySelector('input[name="quantity"]');
+    root.querySelectorAll('[data-qty]').forEach(function (b) {
+      b.addEventListener('click', function () { qty.value = Math.max(1, (parseInt(qty.value, 10) || 1) + parseInt(b.dataset.qty, 10)); });
+    });
+
+    // Variants
+    function selected() {
+      return Array.prototype.map.call(root.querySelectorAll('.xb-pills'), function (g) {
+        var c = g.querySelector('input:checked'); return c ? c.value : null;
+      });
+    }
+    function update() {
+      var opts = selected();
+      var v = variants.find(function (x) { return x.options.every(function (o, i) { return o === opts[i]; }); });
+      var btn = root.querySelector('[data-submit]');
+      if (!v) { btn.disabled = true; btn.textContent = 'Unavailable'; return; }
+      idInput.value = v.id;
+      root.querySelector('[data-price]').textContent = money(v.price);
+      var cmp = root.querySelector('[data-compare]'), off = root.querySelector('[data-off]');
+      if (v.compare_at_price && v.compare_at_price > v.price) {
+        cmp.hidden = false; cmp.textContent = money(v.compare_at_price);
+        off.hidden = false; off.textContent = Math.floor((v.compare_at_price - v.price) * 100 / v.compare_at_price) + '% Off';
+      } else { cmp.hidden = true; off.hidden = true; }
+      btn.disabled = !v.available;
+      btn.textContent = v.available ? {{ s.button_label | json }} : 'Sold out';
+      if (v.featured_media) showMedia(v.featured_media.id);
+      var url = new URL(window.location.href); url.searchParams.set('variant', v.id);
+      window.history.replaceState({}, '', url.toString());
+    }
+    root.querySelectorAll('.xb-pills input').forEach(function (i) { i.addEventListener('change', update); });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "XBOTT Product",
+  "settings": [
+    { "type": "checkbox", "id": "show_description", "label": "Show product description", "default": true },
+    { "type": "text", "id": "tax_note", "label": "Tax note", "default": "(MRP Inclusive of all taxes)" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Order Now" },
+    { "type": "select", "id": "after_add", "label": "After clicking the button go to", "default": "cart", "options": [
+      { "value": "cart", "label": "Cart" }, { "value": "checkout", "label": "Checkout directly" }
+    ] },
+    { "type": "textarea", "id": "color_map", "label": "Colour dots (fallback)", "default": "Ocean Blue: #1683f5\nBlush Pink: #f2669a",
+      "info": "One per line, 'Variant name: #hex'. Only used if the colour option has no swatch set in Shopify admin." }
+  ],
+  "blocks": [
+    {
+      "type": "perk", "name": "Perk tile", "limit": 4,
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "default": "truck", "options": [
+          { "value": "truck", "label": "Truck" }, { "value": "shield", "label": "Shield" },
+          { "value": "support", "label": "Support" }, { "value": "returns", "label": "Returns" }
+        ] },
+        { "type": "text", "id": "title", "label": "Title", "default": "Free Shipping" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Free shipping on orders." }
+      ]
+    },
+    {
+      "type": "accordion", "name": "Accordion",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Key Features" },
+        { "type": "richtext", "id": "content", "label": "Content", "info": "Tip: connect a product metafield with the dynamic-source button so each product shows its own specs." },
+        { "type": "checkbox", "id": "open", "label": "Open by default", "default": false }
+      ]
+    },
+    {
+      "type": "info_row", "name": "Info row", "limit": 4,
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "default": "truck", "options": [
+          { "value": "truck", "label": "Truck" }, { "value": "returns", "label": "Returns" }, { "value": "shield", "label": "Shield" }
+        ] },
+        { "type": "text", "id": "label", "label": "Bold label", "default": "Shipping:" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Dispatched in secure retail packaging with order tracking updates" }
+      ]
+    }
+  ]
+}
+{% endschema %}

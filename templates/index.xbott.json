@@ -1,0 +1,434 @@
+{
+  "sections": {
+    "hero": {
+      "type": "xb-hero",
+      "settings": {},
+      "blocks": {
+        "feature_1": {
+          "type": "feature",
+          "settings": {
+            "icon": "gps",
+            "title": "Real-Time\nGPS Tracking"
+          }
+        },
+        "feature_2": {
+          "type": "feature",
+          "settings": {
+            "icon": "video",
+            "title": "HD Video\nCalling"
+          }
+        },
+        "feature_3": {
+          "type": "feature",
+          "settings": {
+            "icon": "sos",
+            "title": "SOS Emergency\nSupport"
+          }
+        },
+        "feature_4": {
+          "type": "feature",
+          "settings": {
+            "icon": "learning",
+            "title": "Smart Learning\n& Focus"
+          }
+        }
+      },
+      "block_order": [
+        "feature_1",
+        "feature_2",
+        "feature_3",
+        "feature_4"
+      ]
+    },
+    "product-intro": {
+      "type": "xb-product-intro",
+      "settings": {},
+      "blocks": {
+        "swatch_1": {
+          "type": "swatch",
+          "settings": {
+            "name": "Ocean Blue",
+            "color": "#1683f5"
+          }
+        },
+        "swatch_2": {
+          "type": "swatch",
+          "settings": {
+            "name": "Blush Pink",
+            "color": "#f2669a"
+          }
+        },
+        "point_3": {
+          "type": "point",
+          "settings": {
+            "text": "Designed for Kids"
+          }
+        },
+        "point_4": {
+          "type": "point",
+          "settings": {
+            "text": "Light Weight"
+          }
+        },
+        "point_5": {
+          "type": "point",
+          "settings": {
+            "text": "Location Awareness"
+          }
+        },
+        "point_6": {
+          "type": "point",
+          "settings": {
+            "text": "Vibrant Display"
+          }
+        }
+      },
+      "block_order": [
+        "swatch_1",
+        "swatch_2",
+        "point_3",
+        "point_4",
+        "point_5",
+        "point_6"
+      ]
+    },
+    "bento-features": {
+      "type": "xb-bento-features",
+      "settings": {},
+      "blocks": {
+        "card_1": {
+          "type": "card",
+          "settings": {
+            "width": "7",
+            "layout": "img-left",
+            "title": "<p>1.28 Inch Display<br>Amoled Screen</p>",
+            "bg": "#f6699e",
+            "fg": "#ffffff"
+          }
+        },
+        "card_2": {
+          "type": "card",
+          "settings": {
+            "width": "5",
+            "layout": "img-right",
+            "title": "<p>Up to 7-days<br>Using Time</p>",
+            "text": "605 mAh Battery",
+            "text_bottom": true
+          }
+        },
+        "card_3": {
+          "type": "card",
+          "settings": {
+            "width": "4",
+            "layout": "img-right",
+            "title": "<p>Quick<br>Response</p>",
+            "text": "RAM 2GB | ROM 16GB"
+          }
+        },
+        "card_4": {
+          "type": "card",
+          "settings": {
+            "width": "4",
+            "layout": "img-bottom",
+            "title": "<p><strong>AI</strong> Bot Assistant</p>",
+            "accent": "#6d28d9"
+          }
+        },
+        "card_5": {
+          "type": "card",
+          "settings": {
+            "width": "4",
+            "layout": "img-left",
+            "title": "<p><strong>100+</strong><br>Sports Modes</p>",
+            "text_bottom": true
+          }
+        },
+        "card_6": {
+          "type": "card",
+          "settings": {
+            "width": "5",
+            "layout": "img-right",
+            "title": "<p>Health Monitoring</p>",
+            "list": "Heart Rate Monitor\nActivity Tracking\nStep Counter"
+          }
+        },
+        "card_7": {
+          "type": "card",
+          "settings": {
+            "width": "7",
+            "layout": "img-cover",
+            "title": "<p>HD Dual Camera</p>",
+            "text": "2MP Front | 5MP Rear"
+          }
+        }
+      },
+      "block_order": [
+        "card_1",
+        "card_2",
+        "card_3",
+        "card_4",
+        "card_5",
+        "card_6",
+        "card_7"
+      ]
+    },
+    "explore-features": {
+      "type": "xb-explore-features",
+      "settings": {},
+      "blocks": {
+        "feature_1": {
+          "type": "feature",
+          "settings": {
+            "title": "GPS Tracking",
+            "icon": "gps"
+          }
+        },
+        "feature_2": {
+          "type": "feature",
+          "settings": {
+            "title": "SOS Alert",
+            "icon": "sos"
+          }
+        },
+        "feature_3": {
+          "type": "feature",
+          "settings": {
+            "title": "Video Calling",
+            "icon": "video"
+          }
+        },
+        "feature_4": {
+          "type": "feature",
+          "settings": {
+            "title": "Activity Tracking",
+            "icon": "run"
+          }
+        },
+        "feature_5": {
+          "type": "feature",
+          "settings": {
+            "title": "Voice Calling",
+            "icon": "voice"
+          }
+        },
+        "feature_6": {
+          "type": "feature",
+          "settings": {
+            "title": "100+ Watch Faces",
+            "icon": "watch"
+          }
+        }
+      },
+      "block_order": [
+        "feature_1",
+        "feature_2",
+        "feature_3",
+        "feature_4",
+        "feature_5",
+        "feature_6"
+      ]
+    },
+    "highlight-slider": {
+      "type": "xb-highlight-slider",
+      "settings": {},
+      "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "title": "Every Step Counts",
+            "text": "Encourage your little explorer to stay active and build healthier everyday habits with smart activity tracking.",
+            "bg": "#fde8ef",
+            "item_1": "Step Counter",
+            "item_1_icon": "heart",
+            "item_2": "Heart Rate",
+            "item_2_icon": "activity",
+            "item_3": "Activity Goals",
+            "item_3_icon": "steps"
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "title": "Daily Tasks, Better Habits",
+            "text": "Make everyday routines easier with reminders that encourage children to stay on track.",
+            "bg": "#eceffa",
+            "item_style": "row",
+            "item_1": "Morning Routine",
+            "item_1_sub": "Start the day right.",
+            "item_1_icon": "check-circle"
+          }
+        }
+      },
+      "block_order": [
+        "slide_1",
+        "slide_2"
+      ]
+    },
+    "feature-cards": {
+      "type": "xb-feature-cards",
+      "settings": {},
+      "blocks": {
+        "card_1": {
+          "type": "card",
+          "settings": {
+            "title": "Real-Time GPS Tracking",
+            "text": "Stay informed about your child's location with location tracking parent app.",
+            "blob": "#dcecff"
+          }
+        },
+        "card_2": {
+          "type": "card",
+          "settings": {
+            "title": "HD Video Calling",
+            "text": "See your little one's smile and connect face-to-face wherever they are with HD video calling.",
+            "blob": "#fde8ef"
+          }
+        },
+        "card_3": {
+          "type": "card",
+          "settings": {
+            "title": "One-Touch SOS Alert",
+            "text": "Help your child quickly reach designated emergency contacts with the SOS function.",
+            "blob": "#fde8ef"
+          }
+        },
+        "card_4": {
+          "type": "card",
+          "settings": {
+            "title": "Daily Activity Tracking",
+            "text": "Encourage an active lifestyle by tracking daily steps and activity, healthier habits.",
+            "blob": "#dcecff"
+          }
+        }
+      },
+      "block_order": [
+        "card_1",
+        "card_2",
+        "card_3",
+        "card_4"
+      ]
+    },
+    "split-banner": {
+      "type": "xb-split-banner",
+      "settings": {},
+      "blocks": {
+        "card_1": {
+          "type": "card",
+          "settings": {
+            "icon": "video",
+            "title": "HD Video Calling"
+          }
+        },
+        "card_2": {
+          "type": "card",
+          "settings": {
+            "icon": "voice",
+            "title": "Voice Calling"
+          }
+        },
+        "card_3": {
+          "type": "card",
+          "settings": {
+            "icon": "chat",
+            "title": "Instant Messaging"
+          }
+        }
+      },
+      "block_order": [
+        "card_1",
+        "card_2",
+        "card_3"
+      ]
+    },
+    "reviews": {
+      "type": "xb-reviews",
+      "settings": {},
+      "blocks": {
+        "review_1": {
+          "type": "review",
+          "settings": {
+            "text": "Add a real customer review here.",
+            "name": "Customer name",
+            "location": "City, India"
+          }
+        },
+        "review_2": {
+          "type": "review",
+          "settings": {
+            "text": "Add a real customer review here.",
+            "name": "Customer name",
+            "location": "City, India"
+          }
+        },
+        "review_3": {
+          "type": "review",
+          "settings": {
+            "text": "Add a real customer review here.",
+            "name": "Customer name",
+            "location": "City, India"
+          }
+        }
+      },
+      "block_order": [
+        "review_1",
+        "review_2",
+        "review_3"
+      ]
+    },
+    "trust-bar": {
+      "type": "xb-trust-bar",
+      "settings": {},
+      "blocks": {
+        "item_1": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Free Shipping",
+            "text": "Free shipping on orders."
+          }
+        },
+        "item_2": {
+          "type": "item",
+          "settings": {
+            "icon": "shield",
+            "title": "100% Secure Payments",
+            "text": "Safe & secure checkout."
+          }
+        },
+        "item_3": {
+          "type": "item",
+          "settings": {
+            "icon": "support",
+            "title": "Customer Support",
+            "text": "We're always here to help."
+          }
+        },
+        "item_4": {
+          "type": "item",
+          "settings": {
+            "icon": "returns",
+            "title": "Easy Returns",
+            "text": "Easy, hassle-free returns."
+          }
+        }
+      },
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4"
+      ]
+    }
+  },
+  "order": [
+    "hero",
+    "product-intro",
+    "bento-features",
+    "explore-features",
+    "highlight-slider",
+    "feature-cards",
+    "split-banner",
+    "reviews",
+    "trust-bar"
+  ]
+}

@@ -1,0 +1,78 @@
+{{ 'xbott.css' | asset_url | stylesheet_tag }}
+{%- assign s = section.settings -%}
+
+<footer class="xb xb-footer">
+  {%- if s.big_text != blank -%}<div class="xb-footer__big" aria-hidden="true">{{ s.big_text }}</div>{%- endif -%}
+
+  <div class="xb-container xb-footer__cols">
+    <div>
+      <h4>{{ s.contact_heading }}</h4>
+      {%- if s.address != blank -%}
+        <div class="xb-footer__contact">{% render 'xb-icon', name: 'location' %}<span>{{ s.address | newline_to_br }}</span></div>
+      {%- endif -%}
+      {%- if s.phone != blank -%}
+        <div class="xb-footer__contact">{% render 'xb-icon', name: 'phone' %}<a href="tel:{{ s.phone | remove: ' ' }}">{{ s.phone }}</a></div>
+      {%- endif -%}
+      <div class="xb-socials">
+        {%- if settings.social_facebook_link != blank -%}<a href="{{ settings.social_facebook_link }}" aria-label="Facebook" target="_blank" rel="noopener">{% render 'xb-icon', name: 'facebook' %}</a>{%- endif -%}
+        {%- if settings.social_twitter_link != blank -%}<a href="{{ settings.social_twitter_link }}" aria-label="X / Twitter" target="_blank" rel="noopener">{% render 'xb-icon', name: 'twitter' %}</a>{%- endif -%}
+        {%- if s.linkedin != blank -%}<a href="{{ s.linkedin }}" aria-label="LinkedIn" target="_blank" rel="noopener">{% render 'xb-icon', name: 'linkedin' %}</a>{%- endif -%}
+        {%- if settings.social_pinterest_link != blank -%}<a href="{{ settings.social_pinterest_link }}" aria-label="Pinterest" target="_blank" rel="noopener">{% render 'xb-icon', name: 'pinterest' %}</a>{%- endif -%}
+        {%- if settings.social_instagram_link != blank -%}<a href="{{ settings.social_instagram_link }}" aria-label="Instagram" target="_blank" rel="noopener">{% render 'xb-icon', name: 'instagram' %}</a>{%- endif -%}
+      </div>
+    </div>
+
+    <div>
+      <h4>{{ s.menu_1.title | default: 'Resources' }}</h4>
+      <ul class="xb-footer__list">{%- for l in s.menu_1.links -%}<li><a href="{{ l.url }}">{{ l.title }}</a></li>{%- endfor -%}</ul>
+    </div>
+
+    <div>
+      <h4>{{ s.menu_2.title | default: 'Quick Links' }}</h4>
+      <ul class="xb-footer__list">{%- for l in s.menu_2.links -%}<li><a href="{{ l.url }}">{{ l.title }}</a></li>{%- endfor -%}</ul>
+    </div>
+
+    <div class="xb-news">
+      <h4>{{ s.newsletter_heading | newline_to_br }}</h4>
+      {%- form 'customer', class: 'xb-news__wrap' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        {%- if form.posted_successfully? -%}
+          <p>Thanks for subscribing!</p>
+        {%- else -%}
+          <div class="xb-news__form">
+            <input type="email" name="contact[email]" placeholder="Add your email here" aria-label="Email" required autocomplete="email">
+            <button type="submit" aria-label="Subscribe">{% render 'xb-icon', name: 'arrow-right' %}</button>
+          </div>
+          {%- if form.errors -%}<p style="color:#ffb3b3;font-size:13px;margin-top:6px">{{ form.errors.messages['email'] | default: 'Please enter a valid email.' }}</p>{%- endif -%}
+        {%- endif -%}
+      {%- endform -%}
+    </div>
+  </div>
+
+  <div class="xb-footer__bottom">
+    <div class="xb-container">
+      {%- if s.logo != blank -%}{{ s.logo | image_url: width: 240 | image_tag: loading: 'lazy', alt: shop.name }}{%- else -%}<span></span>{%- endif -%}
+      <span>© {{ 'now' | date: '%Y' }} {{ s.copyright }}</span>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "XBOTT Footer",
+  "settings": [
+    { "type": "text", "id": "big_text", "label": "Large background text", "default": "X-BOTT" },
+    { "type": "text", "id": "contact_heading", "label": "Contact heading", "default": "Contact Details" },
+    { "type": "textarea", "id": "address", "label": "Address", "default": "Unit no. 509A, 509B, 510A, 510B, 5th Floor,\nTower A, IRIS Tech Park, Sohna Road,\nSector 48, Gurugram, 122018, Haryana IN" },
+    { "type": "text", "id": "phone", "label": "Phone", "default": "18008918812" },
+    { "type": "url", "id": "linkedin", "label": "LinkedIn URL", "info": "Facebook, X, Pinterest and Instagram links come from Theme settings → Social media" },
+    { "type": "link_list", "id": "menu_1", "label": "Column 2 menu", "info": "Design: Home, Products, Xboo AI, About Us, Support" },
+    { "type": "link_list", "id": "menu_2", "label": "Column 3 menu", "info": "Design: Terms Of Services, Return & Refund, Privacy Policy, Shipping Policy" },
+    { "type": "textarea", "id": "newsletter_heading", "label": "Newsletter heading", "default": "Sign Up For\nThe Newsletter" },
+    { "type": "image_picker", "id": "logo", "label": "Bottom logo" },
+    { "type": "text", "id": "copyright", "label": "Copyright text", "default": "X-Bott. All Rights Reserved!" }
+  ],
+  "enabled_on": { "groups": ["footer"] },
+  "presets": [{ "name": "XBOTT Footer" }]
+}
+{% endschema %}

@@ -1,0 +1,101 @@
+{{ 'xbott.css' | asset_url | stylesheet_tag }}
+
+<section class="xb xb-section" style="padding-top:{{ section.settings.pt }}px;padding-bottom:{{ section.settings.pb }}px">
+  <div class="xb-container">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="xb-title xb-title--center" style="margin-bottom:40px">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+    <div class="xb-bento">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign b = block.settings
+          assign layout = b.layout
+        -%}
+        <div class="xb-bento__card xb-bento__card--{{ layout }}"
+             style="--span:{{ b.width }};--bg:{{ b.bg }};--fg:{{ b.fg }};--accent:{{ b.accent }}"
+             {{ block.shopify_attributes }}>
+          {%- if layout == 'img-bottom' -%}
+            <div class="xb-bento__body">
+              <div class="xb-bento__title">{{ b.title }}</div>
+              {%- if b.text != blank -%}<p class="xb-bento__text">{{ b.text }}</p>{%- endif -%}
+            </div>
+          {%- endif -%}
+
+          {%- if b.image != blank -%}
+            {{ b.image | image_url: width: 1200 | image_tag: loading: 'lazy', class: 'xb-bento__img', alt: b.image.alt }}
+          {%- endif -%}
+
+          {%- unless layout == 'img-bottom' -%}
+            <div class="xb-bento__body{% if b.text_bottom %} xb-bento__body--bottom{% endif %}">
+              <div class="xb-bento__title">{{ b.title }}</div>
+              {%- if b.text != blank -%}<p class="xb-bento__text">{{ b.text }}</p>{%- endif -%}
+              {%- if b.list != blank -%}
+                {%- assign lines = b.list | newline_to_br | split: '<br />' -%}
+                {%- assign icons = 'heart,activity,steps,gps,video,sos' | split: ',' -%}
+                <ul class="xb-bento__list">
+                  {%- for line in lines -%}
+                    {%- assign t = line | strip -%}
+                    {%- if t != blank -%}
+                      <li><span class="xb-icon-circle">{% render 'xb-icon', name: icons[forloop.index0] %}</span>{{ t }}</li>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </div>
+          {%- endunless -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "XBOTT Feature Grid",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading (optional)" },
+    { "type": "range", "id": "pt", "label": "Top padding", "min": 0, "max": 120, "step": 10, "unit": "px", "default": 20 },
+    { "type": "range", "id": "pb", "label": "Bottom padding", "min": 0, "max": 120, "step": 10, "unit": "px", "default": 70 }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Card",
+      "settings": [
+        { "type": "select", "id": "width", "label": "Width (of 12 columns)", "default": "4", "options": [
+          { "value": "4", "label": "1/3" }, { "value": "5", "label": "5/12" }, { "value": "6", "label": "1/2" },
+          { "value": "7", "label": "7/12" }, { "value": "8", "label": "2/3" }, { "value": "12", "label": "Full" }
+        ] },
+        { "type": "select", "id": "layout", "label": "Image position", "default": "img-right", "options": [
+          { "value": "img-left", "label": "Image left, text right" },
+          { "value": "img-right", "label": "Text left, image right" },
+          { "value": "img-bottom", "label": "Title top, image below" },
+          { "value": "img-cover", "label": "Image fills card" }
+        ] },
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "richtext", "id": "title", "label": "Title", "info": "Bold text is shown in the accent colour", "default": "<p>Quick Response</p>" },
+        { "type": "text", "id": "text", "label": "Sub text" },
+        { "type": "textarea", "id": "list", "label": "Icon list (one item per line)" },
+        { "type": "checkbox", "id": "text_bottom", "label": "Align text to bottom", "default": false },
+        { "type": "color", "id": "bg", "label": "Background", "default": "#eef1f9" },
+        { "type": "color", "id": "fg", "label": "Text colour", "default": "#121212" },
+        { "type": "color", "id": "accent", "label": "Accent colour (bold text)", "default": "#1683f5" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "XBOTT Feature Grid",
+      "blocks": [
+        { "type": "card", "settings": { "width": "7", "layout": "img-left", "title": "<p>1.28 Inch Display<br>Amoled Screen</p>", "bg": "#f6699e", "fg": "#ffffff" } },
+        { "type": "card", "settings": { "width": "5", "layout": "img-right", "title": "<p>Up to 7-days<br>Using Time</p>", "text": "605 mAh Battery", "text_bottom": true } },
+        { "type": "card", "settings": { "width": "4", "layout": "img-right", "title": "<p>Quick<br>Response</p>", "text": "RAM 2GB | ROM 16GB" } },
+        { "type": "card", "settings": { "width": "4", "layout": "img-bottom", "title": "<p><strong>AI</strong> Bot Assistant</p>", "accent": "#6d28d9" } },
+        { "type": "card", "settings": { "width": "4", "layout": "img-left", "title": "<p><strong>100+</strong><br>Sports Modes</p>", "text_bottom": true } },
+        { "type": "card", "settings": { "width": "5", "layout": "img-right", "title": "<p>Health Monitoring</p>", "list": "Heart Rate Monitor\nActivity Tracking\nStep Counter" } },
+        { "type": "card", "settings": { "width": "7", "layout": "img-cover", "title": "<p>HD Dual Camera</p>", "text": "2MP Front | 5MP Rear" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

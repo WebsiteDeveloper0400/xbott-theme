@@ -1,0 +1,73 @@
+{{ 'xbott.css' | asset_url | stylesheet_tag }}
+
+<section class="xb">
+  <div class="xb-banner" {% if section.settings.bg_image != blank %}style="background-image:url({{ section.settings.bg_image | image_url: width: 2400 }})"{% endif %}>
+    <div class="xb-container xb-banner__inner">
+      <div>
+        <h2 class="xb-title">{{ section.settings.heading }}</h2>
+        {%- if section.settings.text != blank -%}<p class="xb-sub">{{ section.settings.text }}</p>{%- endif -%}
+        {%- if section.blocks.size > 0 -%}
+          <div class="xb-minicards">
+            {%- for block in section.blocks -%}
+              <div class="xb-minicard" {{ block.shopify_attributes }}>
+                {%- if block.settings.icon_image != blank -%}
+                  {{ block.settings.icon_image | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}
+                {%- else -%}
+                  {% render 'xb-icon', name: block.settings.icon %}
+                {%- endif -%}
+                {{ block.settings.title }}
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+        {%- if section.settings.button_label != blank -%}
+          <a href="{{ section.settings.button_link | default: '#' }}" class="xb-btn">{{ section.settings.button_label }} {% render 'xb-icon', name: 'arrow-right' %}</a>
+        {%- endif -%}
+      </div>
+      <div>
+        {%- if section.settings.image != blank -%}
+          {{ section.settings.image | image_url: width: 1400 | image_tag: loading: 'lazy', alt: section.settings.image.alt }}
+        {%- else -%}
+          {{ 'product-3' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "XBOTT Split Banner",
+  "settings": [
+    { "type": "image_picker", "id": "bg_image", "label": "Background image (optional)" },
+    { "type": "image_picker", "id": "image", "label": "Right image" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "A Little Call Can Make a Big Difference." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Whether it's a quick hello, an important update or a moment to share, X1 Pro helps children and parents stay connected." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Get Yours Today" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "blocks": [
+    {
+      "type": "card", "name": "Mini card", "limit": 4,
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "default": "video", "options": [
+          { "value": "video", "label": "Video call" }, { "value": "voice", "label": "Voice call" }, { "value": "chat", "label": "Chat" },
+          { "value": "gps", "label": "GPS" }, { "value": "sos", "label": "SOS" }
+        ] },
+        { "type": "image_picker", "id": "icon_image", "label": "Custom icon image" },
+        { "type": "text", "id": "title", "label": "Label", "default": "HD Video Calling" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "XBOTT Split Banner",
+      "blocks": [
+        { "type": "card", "settings": { "icon": "video", "title": "HD Video Calling" } },
+        { "type": "card", "settings": { "icon": "voice", "title": "Voice Calling" } },
+        { "type": "card", "settings": { "icon": "chat", "title": "Instant Messaging" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,109 @@
+{{ 'xbott.css' | asset_url | stylesheet_tag }}
+
+<section class="xb xb-section" style="padding-top:20px">
+  <div class="xb-hslider">
+    {%- for block in section.blocks -%}
+      {%- assign b = block.settings -%}
+      <div class="xb-hslide" style="--bg:{{ b.bg }}" {{ block.shopify_attributes }}>
+        <div>
+          <h3 class="xb-hslide__title">{{ b.title }}</h3>
+          {%- if b.text != blank -%}<p class="xb-sub">{{ b.text }}</p>{%- endif -%}
+          <div class="xb-hslide__items">
+            {%- for n in (1..3) -%}
+              {%- liquid
+                assign k_label = 'item_' | append: n
+                assign k_sub = 'item_' | append: n | append: '_sub'
+                assign k_icon = 'item_' | append: n | append: '_icon'
+                assign k_img = 'item_' | append: n | append: '_image'
+                assign label = b[k_label]
+                assign sub = b[k_sub]
+                assign icon_name = b[k_icon]
+                assign icon_img = b[k_img]
+              -%}
+              {%- if label != blank -%}
+                <div class="xb-hslide__item{% if b.item_style == 'row' %} xb-hslide__item--row{% endif %}">
+                  {%- if icon_img != blank -%}
+                    {{ icon_img | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}
+                  {%- else -%}
+                    <span class="xb-icon-circle">{% render 'xb-icon', name: icon_name %}</span>
+                  {%- endif -%}
+                  <span>{{ label }}{% if sub != blank %}<small>{{ sub }}</small>{% endif %}</span>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </div>
+        <div>
+          {%- if b.image != blank -%}
+            {{ b.image | image_url: width: 1000 | image_tag: loading: 'lazy', alt: b.image.alt }}
+          {%- else -%}
+            {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "XBOTT Highlight Slider",
+  "blocks": [
+    {
+      "type": "slide", "name": "Slide", "limit": 8,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Every Step Counts" },
+        { "type": "textarea", "id": "text", "label": "Text" },
+        { "type": "image_picker", "id": "image", "label": "Image (watch + phone)" },
+        { "type": "color", "id": "bg", "label": "Background", "default": "#fde8ef" },
+        { "type": "select", "id": "item_style", "label": "Item style", "default": "stack", "options": [
+          { "value": "stack", "label": "Icon above label" }, { "value": "row", "label": "Icon beside label" }
+        ] },
+        { "type": "header", "content": "Item 1" },
+        { "type": "text", "id": "item_1", "label": "Label" },
+        { "type": "text", "id": "item_1_sub", "label": "Sub label" },
+        { "type": "select", "id": "item_1_icon", "label": "Icon", "default": "steps", "options": [
+          { "value": "steps", "label": "Steps" }, { "value": "heart", "label": "Heart" }, { "value": "activity", "label": "Activity" }, { "value": "learning", "label": "Learning" }, { "value": "check-circle", "label": "Check" }
+        ] },
+        { "type": "image_picker", "id": "item_1_image", "label": "Custom icon image" },
+        { "type": "header", "content": "Item 2" },
+        { "type": "text", "id": "item_2", "label": "Label" },
+        { "type": "text", "id": "item_2_sub", "label": "Sub label" },
+        { "type": "select", "id": "item_2_icon", "label": "Icon", "default": "heart", "options": [
+          { "value": "steps", "label": "Steps" }, { "value": "heart", "label": "Heart" }, { "value": "activity", "label": "Activity" }, { "value": "learning", "label": "Learning" }, { "value": "check-circle", "label": "Check" }
+        ] },
+        { "type": "image_picker", "id": "item_2_image", "label": "Custom icon image" },
+        { "type": "header", "content": "Item 3" },
+        { "type": "text", "id": "item_3", "label": "Label" },
+        { "type": "text", "id": "item_3_sub", "label": "Sub label" },
+        { "type": "select", "id": "item_3_icon", "label": "Icon", "default": "activity", "options": [
+          { "value": "steps", "label": "Steps" }, { "value": "heart", "label": "Heart" }, { "value": "activity", "label": "Activity" }, { "value": "learning", "label": "Learning" }, { "value": "check-circle", "label": "Check" }
+        ] },
+        { "type": "image_picker", "id": "item_3_image", "label": "Custom icon image" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "XBOTT Highlight Slider",
+      "blocks": [
+        { "type": "slide", "settings": {
+          "title": "Every Step Counts",
+          "text": "Encourage your little explorer to stay active and build healthier everyday habits with smart activity tracking.",
+          "bg": "#fde8ef",
+          "item_1": "Step Counter", "item_1_icon": "heart",
+          "item_2": "Heart Rate", "item_2_icon": "activity",
+          "item_3": "Activity Goals", "item_3_icon": "steps"
+        } },
+        { "type": "slide", "settings": {
+          "title": "Daily Tasks, Better Habits",
+          "text": "Make everyday routines easier with reminders that encourage children to stay on track.",
+          "bg": "#eceffa",
+          "item_style": "row",
+          "item_1": "Morning Routine", "item_1_sub": "Start the day right.", "item_1_icon": "check-circle"
+        } }
+      ]
+    }
+  ]
+}
+{% endschema %}

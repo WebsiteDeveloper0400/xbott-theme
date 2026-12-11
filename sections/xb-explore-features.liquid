@@ -1,0 +1,98 @@
+{{ 'xbott.css' | asset_url | stylesheet_tag }}
+{%- assign half = section.blocks.size | plus: 1 | divided_by: 2 -%}
+
+<section class="xb xb-section xb-explore" id="XbExplore-{{ section.id }}">
+  <div class="xb-container">
+    <div class="xb-explore__head">
+      <h2 class="xb-title">{{ section.settings.heading }}</h2>
+      {%- if section.settings.subheading != blank -%}<p class="xb-sub">{{ section.settings.subheading }}</p>{%- endif -%}
+    </div>
+
+    <div class="xb-explore__grid">
+      <div class="xb-explore__col">
+        {%- for block in section.blocks limit: half -%}
+          <button type="button" class="xb-explore__tab{% if forloop.first %} is-active{% endif %}" data-i="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+            {% render 'xb-icon', name: block.settings.icon %} {{ block.settings.title }}
+          </button>
+        {%- endfor -%}
+      </div>
+
+      <div class="xb-explore__stage">
+        {%- for block in section.blocks -%}
+          {%- if block.settings.image != blank -%}
+            {{ block.settings.image | image_url: width: 700 | image_tag: loading: 'lazy', class: 'xb-explore__img', data-i: forloop.index0, alt: block.settings.title }}
+          {%- else -%}
+            <div class="xb-explore__img" data-i="{{ forloop.index0 }}">{{ 'product-2' | placeholder_svg_tag: 'placeholder-svg' }}</div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      <div class="xb-explore__col xb-explore__col--right">
+        {%- for block in section.blocks offset: half -%}
+          <button type="button" class="xb-explore__tab" data-i="{{ forloop.index0 | plus: half }}" {{ block.shopify_attributes }}>
+            {% render 'xb-icon', name: block.settings.icon %} {{ block.settings.title }}
+          </button>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    {%- if section.settings.button_label != blank -%}
+      <div class="xb-explore__cta"><a href="{{ section.settings.button_link | default: '#' }}" class="xb-btn">{{ section.settings.button_label }}</a></div>
+    {%- endif -%}
+  </div>
+</section>
+
+<script>
+  (function () {
+    var root = document.getElementById('XbExplore-{{ section.id }}');
+    if (!root) return;
+    function show(i) {
+      root.querySelectorAll('.xb-explore__tab').forEach(function (t) { t.classList.toggle('is-active', t.dataset.i === i); });
+      root.querySelectorAll('.xb-explore__img').forEach(function (m) { m.classList.toggle('is-active', m.dataset.i === i); });
+    }
+    root.querySelectorAll('.xb-explore__tab').forEach(function (t) {
+      t.addEventListener('click', function () { show(t.dataset.i); });
+      t.addEventListener('mouseenter', function () { show(t.dataset.i); });
+    });
+    show('0');
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "XBOTT Explore Features",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Explore X1 Pro Kids Smartwatch" },
+    { "type": "text", "id": "subheading", "label": "Sub heading", "default": "Tap on a feature to see how it works!" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Explore All Features" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "blocks": [
+    {
+      "type": "feature", "name": "Feature", "limit": 8,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "GPS Tracking" },
+        { "type": "select", "id": "icon", "label": "Icon", "default": "gps", "options": [
+          { "value": "gps", "label": "GPS" }, { "value": "sos", "label": "SOS" }, { "value": "video", "label": "Video call" },
+          { "value": "run", "label": "Activity / Run" }, { "value": "voice", "label": "Voice call" }, { "value": "watch", "label": "Watch face" },
+          { "value": "heart", "label": "Heart" }, { "value": "chat", "label": "Chat" }, { "value": "learning", "label": "Learning" }
+        ] },
+        { "type": "image_picker", "id": "image", "label": "Watch image shown for this feature" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "XBOTT Explore Features",
+      "blocks": [
+        { "type": "feature", "settings": { "title": "GPS Tracking", "icon": "gps" } },
+        { "type": "feature", "settings": { "title": "SOS Alert", "icon": "sos" } },
+        { "type": "feature", "settings": { "title": "Video Calling", "icon": "video" } },
+        { "type": "feature", "settings": { "title": "Activity Tracking", "icon": "run" } },
+        { "type": "feature", "settings": { "title": "Voice Calling", "icon": "voice" } },
+        { "type": "feature", "settings": { "title": "100+ Watch Faces", "icon": "watch" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

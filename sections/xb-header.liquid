@@ -1,0 +1,59 @@
+{{ 'xbott.css' | asset_url | stylesheet_tag }}
+
+<div class="xb">
+  {%- if section.settings.announcement_1 != blank or section.settings.announcement_2 != blank -%}
+    <div class="xb-announce">
+      {%- if section.settings.announcement_1 != blank -%}<span>{{ section.settings.announcement_1 }}</span>{%- endif -%}
+      {%- if section.settings.announcement_2 != blank -%}<span>{{ section.settings.announcement_2 }}</span>{%- endif -%}
+    </div>
+  {%- endif -%}
+
+  <header class="xb-header">
+    <div class="xb-container xb-header__inner">
+      <a href="{{ routes.root_url }}" class="xb-header__logo" aria-label="{{ shop.name }}">
+        {%- if section.settings.logo != blank -%}
+          {{ section.settings.logo | image_url: width: 300 | image_tag: alt: shop.name, loading: 'eager' }}
+        {%- else -%}
+          <strong style="font-size:24px">{{ shop.name }}</strong>
+        {%- endif -%}
+      </a>
+
+      <nav class="xb-header__nav" id="XbNav-{{ section.id }}">
+        {%- for link in section.settings.menu.links -%}
+          <a href="{{ link.url }}" {% if link.active %}class="is-active" aria-current="page"{% endif %}>{{ link.title }}</a>
+        {%- endfor -%}
+      </nav>
+
+      <div class="xb-header__actions">
+        <a href="{{ routes.cart_url }}" class="xb-header__circle" aria-label="Cart">
+          {% render 'xb-icon', name: 'cart' %}
+          {%- if cart.item_count > 0 -%}<span class="xb-header__count">{{ cart.item_count }}</span>{%- endif -%}
+        </a>
+        {%- if shop.customer_accounts_enabled -%}
+          <a href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}" class="xb-header__circle" aria-label="Account">
+            {% render 'xb-icon', name: 'user' %}
+          </a>
+        {%- endif -%}
+        <button class="xb-header__circle xb-header__burger" aria-label="Menu" aria-controls="XbNav-{{ section.id }}"
+          onclick="document.getElementById('XbNav-{{ section.id }}').classList.toggle('is-open')">
+          {% render 'xb-icon', name: 'menu' %}
+        </button>
+      </div>
+    </div>
+  </header>
+</div>
+
+{% schema %}
+{
+  "name": "XBOTT Header",
+  "class": "xb-header-section",
+  "settings": [
+    { "type": "text", "id": "announcement_1", "label": "Announcement text 1", "default": "Free Shipping Across India" },
+    { "type": "text", "id": "announcement_2", "label": "Announcement text 2", "default": "Trusted by 1M+ Parents" },
+    { "type": "image_picker", "id": "logo", "label": "Logo" },
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu", "info": "Design uses: Home, X1 Pro, Features, How It Works, Reviews, FAQs" }
+  ],
+  "enabled_on": { "groups": ["header"] },
+  "presets": [{ "name": "XBOTT Header" }]
+}
+{% endschema %}
